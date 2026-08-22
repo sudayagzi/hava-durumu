@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hava Durumu</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            overflow: hidden;
+
+            background: linear-gradient(
+                135deg,
+                #4facfe,
+                #00f2fe
+            );
+
+            transition: background 1s ease;
+        }
+
+
+        /* =========================
+           ARKA PLAN
+        ========================= */
+
+        .weather-background {
+            position: fixed;
+            inset: 0;
+
+            overflow: hidden;
+
+            pointer-events: none;
+
+            z-index: 0;
+        }
+
+
+        /* =========================
+           GÜNEŞ
+        ========================= */
+
+        .sun {
+            position: absolute;
+
+            width: 150px;
+            height: 150px;
+
+            border-radius: 50%;
+
+            background: #ffd93d;
+
+            box-shadow:
+                0 0 40px #ffd93d,
+                0 0 80px rgba(255,217,61,0.7),
+                0 0 130px rgba(255,217,61,0.4);
+
+            top: 70px;
+            right: 100px;
+
+            animation: sunMove 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes sunMove {
+
+            from {
+                transform: scale(1);
+            }
+
+            to {
+                transform: scale(1.08);
+            }
+        }
+
+
+        /* =========================
+           BULUT
+        ========================= */
+
+        .cloud {
+            position: absolute;
+
+            width: 180px;
+            height: 60px;
+
+            background: white;
+
+            border-radius: 50px;
+
+            opacity: 0.85;
+
+            filter: blur(1px);
+
+            animation: cloudMove 18s linear infinite;
+        }
+
+        .cloud::before {
+            content: "";
+
+            position: absolute;
+
+            width: 80px;
+            height: 80px;
+
+            background: white;
+
+            border-radius: 50%;
+
+            left: 30px;
+            bottom: 15px;
+        }
+
+        .cloud::after {
+            content: "";
+
+            position: absolute;
+
+            width: 100px;
+            height: 100px;
+
+            background: white;
+
+            border-radius: 50%;
+
+            right: 25px;
+            bottom: 10px;
+        }
+
+        .cloud1 {
+            top: 100px;
+            left: -250px;
+        }
+
+        .cloud2 {
+            top: 250px;
+            left: -350px;
+
+            transform: scale(0.7);
+
+            animation-delay: 5s;
+        }
+
+        .cloud3 {
+            top: 50px;
+            left: -400px;
+
+            transform: scale(0.5);
+
+            animation-delay: 9s;
+        }
+
+        @keyframes cloudMove {
+
+            from {
+                left: -300px;
+            }
+
+            to {
+                left: 110%;
+            }
+        }
+
+
+        /* =========================
+           YAĞMUR
+        ========================= */
+
+        .rain {
+            position: absolute;
+
+            width: 3px;
+            height: 25px;
+
+            background: rgba(255,255,255,0.8);
+
+            animation: rainFall 0.7s linear infinite;
+        }
+
+        @keyframes rainFall {
+
+            from {
+                transform: translateY(-50px);
+                opacity: 1;
+            }
+
+            to {
+                transform: translateY(110vh);
+                opacity: 0;
+            }
+        }
+
+
+        /* =========================
+           KAR
+        ========================= */
+
+        .snow {
+            position: absolute;
+
+            width: 8px;
+            height: 8px;
+
+            background: white;
+
+            border-radius: 50%;
+
+            animation: snowFall 5s linear infinite;
+        }
+
+        @keyframes snowFall {
+
+            0% {
+                transform: translateY(-20px) translateX(0);
+            }
+
+            50% {
+                transform: translateY(50vh) translateX(30px);
+            }
+
+            100% {
+                transform: translateY(110vh) translateX(-30px);
+            }
+        }
+
+
+        /* =========================
+           ŞİMŞEK
+        ========================= */
+
+        .lightning {
+            position: absolute;
+
+            width: 100%;
+            height: 100%;
+
+            background: rgba(255,255,255,0);
+
+            animation: lightning 5s infinite;
+        }
+
+        @keyframes lightning {
+
+            0%, 90%, 100% {
+                background: rgba(255,255,255,0);
+            }
+
+            92% {
+                background: rgba(255,255,255,0.7);
+            }
+
+            94% {
+                background: rgba(255,255,255,0);
+            }
+
+            96% {
+                background: rgba(255,255,255,0.5);
+            }
+        }
+
+
+        /* =========================
+           ANA KART
+        ========================= */
+
+        .container {
+
+            position: relative;
+
+            z-index: 10;
+
+            width: 90%;
+            max-width: 450px;
+
+            padding: 30px;
+
+            text-align: center;
+
+            color: white;
+
+            background: rgba(0,0,0,0.25);
+
+            backdrop-filter: blur(18px);
+
+            border: 1px solid rgba(255,255,255,0.25);
+
+            border-radius: 30px;
+
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.35);
+        }
+
+
+        h1 {
+            margin-bottom: 25px;
+
+            font-size: 32px;
+        }
+
+
+        /* =========================
+           ARAMA
+        ========================= */
+
+        .search {
+
+            display: flex;
+
+            gap: 10px;
+
+            margin-bottom: 25px;
+        }
+
+
+        input {
+
+            flex: 1;
+
+            padding: 14px;
+
+            border: none;
+
+            border-radius: 14px;
+
+            outline: none;
+
+            font-size: 16px;
+        }
+
+
+        button {
+
+            padding: 14px 18px;
+
+            border: none;
+
+            border-radius: 14px;
+
+            background: white;
+
+            color: #1675a8;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        button:hover {
+
+            transform: scale(1.05);
+        }
+
+
+        /* =========================
+           HAVA BİLGİSİ
+        ========================= */
+
+        #cityName {
+
+            font-size: 28px;
+
+            margin-bottom: 5px;
+        }
+
+
+        #icon {
+
+            font-size: 75px;
+
+            margin: 10px;
+        }
+
+
+        #temperature {
+
+            font-size: 58px;
+
+            font-weight: bold;
+        }
+
+
+        #description {
+
+            font-size: 20px;
+
+            margin: 8px 0 25px;
+        }
+
+
+        /* =========================
+           DETAYLAR
+        ========================= */
+
+        .details {
+
+            display: flex;
+
+            gap: 12px;
+        }
+
+
+        .box {
+
+            flex: 1;
+
+            padding: 18px 10px;
+
+            border-radius: 18px;
+
+            background: rgba(255,255,255,0.12);
+        }
+
+
+        .box p {
+
+            font-size: 28px;
+
+            margin-bottom: 7px;
+        }
+
+
+        .box span {
+
+            display: block;
+
+            font-size: 14px;
+
+            opacity: 0.8;
+
+            margin-bottom: 5px;
+        }
+
+
+        .box strong {
+
+            font-size: 18px;
+        }
+
+
+        #error {
+
+            margin-top: 15px;
+
+            color: #ffdede;
+        }
+
+
+        /* =========================
+           TELEFON
+        ========================= */
+
+        @media (max-width: 500px) {
+
+            .container {
+                padding: 22px;
+            }
+
+            .search {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .sun {
+                width: 100px;
+                height: 100px;
+
+                right: 30px;
+            }
+
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         HAVA ARKA PLANI
+    ========================= -->
+
+    <div class="weather-background" id="weatherBackground">
+
+        <div class="sun"></div>
+
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+
+        <div class="lightning"></div>
+
+    </div>
+
+
+
+    <!-- =========================
+         ANA KART
+    ========================= -->
+
+    <div class="container">
+
+        <h1>🌤️ Hava Durumu</h1>
+
+
+        <div class="search">
+
+            <input
+                id="city"
+                type="text"
+                placeholder="Şehir yaz..."
+                onkeydown="
+                    if(event.key === 'Enter')
+                    getWeather()
+                "
+            >
+
+            <button onclick="getWeather()">
+                🔍 Ara
+            </button>
+
+        </div>
+
+
+        <h2 id="cityName">
+            İstanbul
+        </h2>
+
+
+        <div id="icon">
+            🌤️
+        </div>
+
+
+        <div id="temperature">
+            --°C
+        </div>
+
+
+        <div id="description">
+            Hava durumu
+        </div>
+
+
+        <div class="details">
+
+
+            <div class="box">
+
+                <p>💧</p>
+
+                <span>
+                    Nem
+                </span>
+
+                <strong id="humidity">
+                    --%
+                </strong>
+
+            </div>
+
+
+            <div class="box">
+
+                <p>💨</p>
+
+                <span>
+                    Rüzgar
+                </span>
+
+                <strong id="wind">
+                    -- km/h
+                </strong>
+
+            </div>
+
+
+        </div>
+
+
+        <p id="error"></p>
+
+    </div>
+
+
+
+    <script>
+
+
+        /* =========================
+           HAVA DURUMUNU AL
+        ========================= */
+
+        async function getWeather() {
+
+
+            const input =
+                document.getElementById("city");
+
+
+            const city =
+                input.value.trim() || "Istanbul";
+
+
+            const error =
+                document.getElementById("error");
+
+
+            error.innerText =
+                "⏳ Yükleniyor...";
+
+
+            try {
+
+
+                /* ŞEHİR */
+
+                const geoResponse =
+                    await fetch(
+                        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=tr&format=json`
+                    );
+
+
+                const geoData =
+                    await geoResponse.json();
+
+
+                if (
+                    !geoData.results ||
+                    geoData.results.length === 0
+                ) {
+
+                    throw new Error(
+                        "Şehir bulunamadı"
+                    );
+
+                }
+
+
+                const location =
+                    geoData.results[0];
+
+
+                /* HAVA */
+
+                const weatherResponse =
+                    await fetch(
+                        `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`
+                    );
+
+
+                const weather =
+                    await weatherResponse.json();
+
+
+                const current =
+                    weather.current;
+
+
+                /* BİLGİLER */
+
+                document.getElementById(
+                    "cityName"
+                ).innerText =
+                    location.name;
+
+
+                document.getElementById(
+                    "temperature"
+                ).innerText =
+                    Math.round(
+                        current.temperature_2m
+                    ) + "°C";
+
+
+                document.getElementById(
+                    "humidity"
+                ).innerText =
+                    current.relative_humidity_2m
+                    + "%";
+
+
+                document.getElementById(
+                    "wind"
+                ).innerText =
+                    Math.round(
+                        current.wind_speed_10m
+                    ) + " km/h";
+
+
+                document.getElementById(
+                    "description"
+                ).innerText =
+                    getDescription(
+                        current.weather_code
+                    );
+
+
+                document.getElementById(
+                    "icon"
+                ).innerText =
+                    getIcon(
+                        current.weather_code
+                    );
+
+
+                /* ARKA PLANI DEĞİŞTİR */
+
+                changeWeatherBackground(
+                    current.weather_code
+                );
+
+
+                error.innerText = "";
+
+            }
+
+
+            catch (e) {
+
+                error.innerText =
+                    "❌ Şehir bulunamadı veya internet yok.";
+
+            }
+
+        }
+
+
+
+        /* =========================
+           AÇIKLAMA
+        ========================= */
+
+        function getDescription(code) {
+
+
+            if (code === 0)
+                return "Açık hava ☀️";
+
+
+            if ([1,2,3].includes(code))
+                return "Bulutlu ⛅";
+
+
+            if ([45,48].includes(code))
+                return "Sisli 🌫️";
+
+
+            if ([51,53,55,56,57].includes(code))
+                return "Çiseleme 🌦️";
+
+
+            if ([61,63,65,66,67].includes(code))
+                return "Yağmurlu 🌧️";
+
+
+            if ([71,73,75,77].includes(code))
+                return "Karlı ❄️";
+
+
+            if ([80,81,82].includes(code))
+                return "Sağanak yağış 🌧️";
+
+
+            if ([95,96,99].includes(code))
+                return "Fırtınalı ⛈️";
+
+
+            return "Bilinmiyor";
+
+        }
+
+
+
+        /* =========================
+           İKON
+        ========================= */
+
+        function getIcon(code) {
+
+
+            if (code === 0)
+                return "☀️";
+
+
+            if ([1,2,3].includes(code))
+                return "⛅";
+
+
+            if ([45,48].includes(code))
+                return "🌫️";
+
+
+            if ([51,53,55,56,57].includes(code))
+                return "🌦️";
+
+
+            if (
+                [61,63,65,66,67,80,81,82]
+                .includes(code)
+            )
+                return "🌧️";
+
+
+            if ([71,73,75,77].includes(code))
+                return "❄️";
+
+
+            if ([95,96,99].includes(code))
+                return "⛈️";
+
+
+            return "🌤️";
+
+        }
+
+
+
+        /* =========================
+           ARKA PLAN DEĞİŞTİR
+        ========================= */
+
+        function changeWeatherBackground(code) {
+
+
+            const background =
+                document.getElementById(
+                    "weatherBackground"
+                );
+
+
+            /* Önce hepsini gizle */
+
+            document.querySelector(".sun")
+                .style.display = "none";
+
+
+            document.querySelectorAll(".cloud")
+                .forEach(cloud => {
+
+                    cloud.style.display = "none";
+
+                });
+
+
+            document.querySelectorAll(".rain")
+                .forEach(rain => {
+
+                    rain.remove();
+
+                });
+
+
+            document.querySelectorAll(".snow")
+                .forEach(snow => {
+
+                    snow.remove();
+
+                });
+
+
+            document.querySelector(".lightning")
+                .style.display = "none";
+
+
+            /* =====================
+               GÜNEŞ
+            ===================== */
+
+            if (code === 0) {
+
+
+                document.body.style.background =
+                    "linear-gradient(135deg,#4facfe,#00f2fe)";
+
+
+                document.querySelector(".sun")
+                    .style.display = "block";
+
+            }
+
+
+            /* =====================
+               BULUT
+            ===================== */
+
+            else if ([1,2,3].includes(code)) {
+
+
+                document.body.style.background =
+                    "linear-gradient(135deg,#7895a8,#c5d1d8)";
+
+
+                document.querySelectorAll(".cloud")
+                    .forEach(cloud => {
+
+                        cloud.style.display = "block";
+
+                    });
+
+            }
+
+
+            /* =====================
+               SİS
+            ===================== */
+
+            else if ([45,48].includes(code)) {
+
+
+                document.body.style.background =
+                    "linear-gradient(135deg,#7f8c8d,#bdc3c7)";
+
+
+                document.querySelectorAll(".cloud")
+                    .forEach(cloud => {
+
+                        cloud.style.display = "block";
+
+                    });
+
+            }
+
+
+            /* =====================
+               YAĞMUR
+            ===================== */
+
+            else if (
+                [51,53,55,56,57,
+                 61,63,65,66,67,
+                 80,81,82].includes(code)
+            ) {
+
+
+                document.body.style.background =
+                    "linear-gradient(135deg,#243949,#517fa4)";
+
+
+                document.querySelectorAll(".cloud")
+                    .forEach(cloud => {
+
+                        cloud.style.display = "block";
+
+                    });
+
+
+                createRain();
+
+            }
+
+
+            /* =====================
+               KAR
+            ===================== */
+
+            else if (
+                [71,73,75,77].includes(code)
+            ) {
+
+
+                document.body.style.background =
+                    "linear-gradient(135deg,#83a4d4,#b6fbff)";
+
+
+                document.querySelectorAll(".cloud")
+                    .forEach(cloud => {
+
+                        cloud.style.display = "block";
+
+                    });
+
+
+                createSnow();
+
+            }
+
+
+            /* =====================
+               FIRTINA
+            ===================== */
+
+            else if (
+                [95,96,99].includes(code)
+            ) {
+
+
+                document.body.style.background =
+                    "linear-gradient(135deg,#141e30,#243b55)";
+
+
+                document.querySelectorAll(".cloud")
+                    .forEach(cloud => {
+
+                        cloud.style.display = "block";
+
+                    });
+
+
+                document.querySelector(".lightning")
+                    .style.display = "block";
+
+
+                createRain();
+
+            }
+
+        }
+
+
+
+        /* =========================
+           YAĞMUR DAMLALARI
+        ========================= */
+
+        function createRain() {
+
+
+            const background =
+                document.getElementById(
+                    "weatherBackground"
+                );
+
+
+            for (
+                let i = 0;
+                i < 100;
+                i++
+            ) {
+
+
+                const rain =
+                    document.createElement("div");
+
+
+                rain.className =
+                    "rain";
+
+
+                rain.style.left =
+                    Math.random() * 100 + "%";
+
+
+                rain.style.animationDelay =
+                    Math.random() * 2 + "s";
+
+
+                rain.style.opacity =
+                    Math.random();
+
+
+                background.appendChild(rain);
+
+            }
+
+        }
+
+
+
+        /* =========================
+           KAR TANELERİ
+        ========================= */
+
+        function createSnow() {
+
+
+            const background =
+                document.getElementById(
+                    "weatherBackground"
+                );
+
+
+            for (
+                let i = 0;
+                i < 70;
+                i++
+            ) {
+
+
+                const snow =
+                    document.createElement("div");
+
+
+                snow.className =
+                    "snow";
+
+
+                snow.style.left =
+                    Math.random() * 100 + "%";
+
+
+                snow.style.animationDelay =
+                    Math.random() * 5 + "s";
+
+
+                snow.style.animationDuration =
+                    3 + Math.random() * 5 + "s";
+
+
+                background.appendChild(snow);
+
+            }
+
+        }
+
+
+
+        /* =========================
+           BAŞLANGIÇ
+        ========================= */
+
+        getWeather();
+
+    </script>
+
+</body>
+</html>
